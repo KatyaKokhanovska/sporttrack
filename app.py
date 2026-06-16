@@ -593,12 +593,23 @@ def organizer_edit_event(event_id):
                      request.form['start_date'], request.form['end_date'],
                      request.form['max_participants'], request.form['status'],
                      request.form['scoring_formula'], event_id))
+        conn.execute('DELETE FROM age_categories WHERE event_id=?', (event_id,))
+        categories = request.form.get('categories', '')
+        for cat in categories.split('\n'):
+            cat = cat.strip()
+            if cat:
+                conn.execute('INSERT INTO age_categories (event_id, name) VALUES (?,?)',
+                            (event_id, cat))
         conn.commit()
         conn.close()
         flash('Захід оновлено', 'success')
         return redirect(url_for('organizer_dashboard'))
+    categories = conn.execute('SELECT * FROM age_categories WHERE event_id=?',
+                             (event_id,)).fetchall()
+    categories_text = '\n'.join([c['name'] for c in categories])
     conn.close()
-    return render_template('organizer_edit_event.html', event=event)
+    return render_template('organizer_edit_event.html', event=event,
+                          categories_text=categories_text)
 
 @app.route('/organizer/event/<int:event_id>/participants')
 def event_participants(event_id):

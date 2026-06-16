@@ -58,6 +58,16 @@
 <option value="sum_minus_lowest" {% if event.scoring_formula=='sum_minus_lowest' %}selected{% endif %}>Сума мінус найнижча</option>
 </select>
 </div>
+<div class="mb-4">
+<label class="form-label fw-bold">Категорії змагань</label>
+<textarea name="categories" class="form-control" rows="4"
+placeholder="Вправи з м'ячем&#10;Вправи зі стрічкою&#10;Вправи з обручем">{{ categories_text }}</textarea>
+<small class="text-muted">Введіть кожну категорію з нового рядка</small>
+</div>
+<div class="d-flex gap-2">
+<button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Зберегти</button>
+<a href="/organizer" class="btn btn-outline-secondary">Скасувати</a>
+</div>
 <div class="d-flex gap-2">
 <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Зберегти</button>
 <a href="/organizer" class="btn btn-outline-secondary">Скасувати</a>
