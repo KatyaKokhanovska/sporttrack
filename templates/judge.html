@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+<div class="card-header"><i class="bi bi-clipboard-check me-2"></i>Мої заходи для оцінювання</div>
+<div class="card-body p-0">
+{% if events %}
+<table class="table table-hover mb-0">
+<thead><tr><th>Назва</th><th>Місто</th><th>Вид</th><th>Дата</th><th>Статус</th><th>Дії</th></tr></thead>
+<tbody>
+{% for e in events %}
+<tr>
+<td><strong>{{ e.name }}</strong></td>
+<td>{{ e.city }}</td>
+<td>{{ e.sport_type }}</td>
+<td>{{ e.start_date }}</td>
+<td>{% if e.status == 'open' %}<span class="badge-open">Активний</span>
+{% else %}<span class="badge-completed">Завершено</span>{% endif %}</td>
+<td><a href="/judge/scores/{{ e.id }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Ввести оцінку</a></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-5 text-muted">
+<i class="bi bi-clipboard" style="font-size:2.5rem;"></i>
+<p class="mt-2">Вам не призначено жодного заходу</p>
+</div>
+{% endif %}
+</div>
+</div>
+{% endblock %}

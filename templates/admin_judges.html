@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+<div class="card-header d-flex justify-content-between align-items-center">
+<span><i class="bi bi-clipboard-check me-2"></i>Судді системи</span>
+<a href="/admin" class="btn btn-outline-secondary btn-sm">Назад</a>
+</div>
+<div class="card-body p-0">
+{% if judges %}
+<table class="table table-hover mb-0">
+<thead><tr><th>ПІБ</th><th>Логін</th><th>Роль</th><th>Місто</th><th>Дії</th></tr></thead>
+<tbody>
+{% for j in judges %}
+<tr>
+<td><strong>{{ j.full_name }}</strong></td>
+<td>{{ j.login }}</td>
+<td>{% if j.role == 'head_judge' %}Головний суддя{% else %}Суддя{% endif %}</td>
+<td>{{ j.city or '-' }}</td>
+<td>
+<a href="/admin/edit_judge/{{ j.id }}" class="btn btn-sm btn-primary me-1"><i class="bi bi-pencil"></i></a>
+<a href="/admin/delete_judge/{{ j.id }}" class="btn btn-sm btn-danger"
+onclick="return confirm('Видалити суддю?')"><i class="bi bi-trash"></i></a>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-4 text-muted">
+<i class="bi bi-clipboard" style="font-size:2rem;"></i>
+<p class="mt-2">Суддів ще немає</p>
+</div>
+{% endif %}
+</div>
+</div>
+{% endblock %}

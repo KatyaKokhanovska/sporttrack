@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+<div class="col-md-4">
+<div class="card mb-3">
+<div class="card-header"><i class="bi bi-info-circle me-2"></i>Інформація</div>
+<div class="card-body">
+<table class="table table-borderless mb-0" style="font-size:14px;">
+<tr><td class="text-muted">Місто</td><td><strong>{{ event.city }}</strong></td></tr>
+<tr><td class="text-muted">Вид</td><td><strong>{{ event.sport_type }}</strong></td></tr>
+<tr><td class="text-muted">Дата початку</td><td><strong>{{ event.start_date }}</strong></td></tr>
+<tr><td class="text-muted">Дата завершення</td><td><strong>{{ event.end_date }}</strong></td></tr>
+<tr><td class="text-muted">Учасників</td><td><strong>{{ participants_count }} / {{ event.max_participants }}</strong></td></tr>
+<tr><td class="text-muted">Статус</td><td>
+{% if event.status == 'open' %}<span class="badge-open">Відкрито</span>
+{% elif event.status == 'completed' %}<span class="badge-completed">Завершено</span>
+{% else %}<span class="badge bg-secondary">Закрито</span>{% endif %}
+</td></tr>
+</table>
+</div>
+</div>
+{% if session.role == 'athlete' %}
+<div class="card">
+<div class="card-header"><i class="bi bi-person-plus me-2"></i>Реєстрація</div>
+<div class="card-body">
+{% if event.status == 'open' %}
+{% if application %}
+{% if application.status == 'pending' %}
+<div class="text-center"><span class="badge-pending d-inline-block mb-2">На розгляді</span></div>
+{% elif application.status == 'approved' %}
+<div class="text-center"><span class="badge-approved d-inline-block mb-2">Прийнята</span></div>
+{% else %}
+<div class="text-center"><span class="badge-rejected d-inline-block mb-2">Відхилена</span></div>
+{% endif %}
+{% else %}
+{% if participants_count < event.max_participants %}
+<form method="POST" action="/events/{{ event.id }}/apply">
+{% if categories %}
+<div class="mb-3">
+<label class="form-label fw-bold">Оберіть категорію</label>
+<select name="category_id" class="form-select" required>
+<option value="">-- Oберіть --</option>
+{% for cat in categories %}
+<option value="{{ cat.id }}">{{ cat.name }}</option>
+{% endfor %}
+</select>
+</div>
+{% endif %}
+<button type="submit" class="btn btn-primary w-100"><i class="bi bi-person-plus me-1"></i>Подати заявку</button>
+</form>
+{% else %}
+<div class="text-center text-muted"><p class="small">Місця закінчились</p></div>
+{% endif %}
+{% endif %}
+{% else %}
+<p class="text-muted small text-center mb-0">Реєстрація закрита</p>
+{% endif %}
+</div>
+</div>
+{% endif %}
+</div>
+<div class="col-md-8">
+<div class="card">
+<div class="card-header"><i class="bi bi-bar-chart me-2"></i>Результати</div>
+<div class="card-body p-0">
+{% if results %}
+<table class="table table-hover mb-0">
+<thead><tr><th>Місце</th><th>ПІБ</th><th>Місто</th><th>Загальний бал</th></tr></thead>
+<tbody>
+{% for r in results %}
+<tr>
+<td>
+{% if r.place == 1 %}<span style="font-size:1.2rem;">🥇</span>
+{% elif r.place == 2 %}<span style="font-size:1.2rem;">🥈</span>
+{% elif r.place == 3 %}<span style="font-size:1.2rem;">🥉</span>
+{% else %}<strong>{{ r.place }}</strong>{% endif %}
+</td>
+<td><strong>{{ r.full_name }}</strong></td>
+<td>{{ r.city }}</td>
+<td><strong style="color:#1a1a2e;">{{ '%.1f'|format(r.total_score) }}</strong></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-5 text-muted">
+<i class="bi bi-bar-chart" style="font-size:2.5rem;"></i>
+<p class="mt-2">Резульатів ще немає</p>
+</div>
+{% endif %}
+</div>
+</div>
+</div>
+</div>
+{% endblock %}

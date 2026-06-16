@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mb-4">
+<div class="card-header"><i class="bi bi-filter me-2"></i>Оберіть захід</div>
+<div class="card-body">
+<form method="GET" class="row g-3">
+<div class="col-md-8">
+<select name="event_id" class="form-select">
+<option value="">Оберіть завершений захід</option>
+{% for e in events %}
+<option value="{{ e.id }}" {% if selected_event==e.id|string %}selected{% endif %}>
+{{ e.name }} - {{ e.city }} ({{ e.start_date }})
+</option>
+{% endfor %}
+</select>
+</div>
+<div class="col-md-4">
+<button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Показати результати</button>
+</div>
+</form>
+</div>
+</div>
+<div class="card">
+<div class="card-header"><i class="bi bi-trophy me-2"></i>Підсумкова таблиця</div>
+<div class="card-body p-0">
+{% if results %}
+<table class="table table-hover mb-0">
+<thead><tr><th>Місце</th><th>ПІБ</th><th>Місто</th><th>Загальний бал</th></tr></thead>
+<tbody>
+{% for r in results %}
+<tr>
+<td>
+{% if r.place == 1 %}<span style="font-size:1.2rem;">🥇</span>
+{% elif r.place == 2 %}<span style="font-size:1.2rem;">🥈</span>
+{% elif r.place == 3 %}<span style="font-size:1.2rem;">🥉</span>
+{% else %}<strong>{{ r.place }}</strong>{% endif %}
+</td>
+<td><strong>{{ r.full_name }}</strong></td>
+<td>{{ r.city }}</td>
+<td><strong style="color:#1a1a2e;">{{ '%.1f'|format(r.total_score) }}</strong></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-5 text-muted">
+<i class="bi bi-trophy" style="font-size:2.5rem;"></i>
+<p class="mt-2">Оберіть захід щоб побачити результати</p>
+</div>
+{% endif %}
+</div>
+</div>
+{% endblock %}

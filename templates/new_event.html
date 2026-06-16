@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="card">
+<div class="card-header"><i class="bi bi-plus-circle me-2"></i>Створення нового заходу</div>
+<div class="card-body p-4">
+<form method="POST">
+<div class="mb-3">
+<label class="form-label fw-bold">Назва заходу</label>
+<input type="text" name="name" class="form-control" required>
+</div>
+<div class="row mb-3">
+<div class="col">
+<label class="form-label fw-bold">Місто</label>
+<input type="text" name="city" class="form-control" required>
+</div>
+<div class="col">
+<label class="form-label fw-bold">Вид змагань</label>
+<input type="text" name="sport_type" class="form-control" placeholder="Наприклад: Гімнастика" required>
+</div>
+</div>
+<div class="row mb-3">
+<div class="col">
+<label class="form-label fw-bold">Дата початку</label>
+<input type="date" name="start_date" class="form-control" required>
+</div>
+<div class="col">
+<label class="form-label fw-bold">Дата завершення</label>
+<input type="date" name="end_date" class="form-control" required>
+</div>
+</div>
+<div class="row mb-3">
+<div class="col">
+<label class="form-label fw-bold">Макс. кількість учасників</label>
+<input type="number" name="max_participants" class="form-control" value="50" min="1" required>
+</div>
+<div class="col">
+<label class="form-label fw-bold">Статус</label>
+<select name="status" class="form-select">
+<option value="open">Реєстрація відкрита</option>
+<option value="closed">Реєстрація закрита</option>
+<option value="completed">Завершено</option>
+</select>
+</div>
+</div>
+<div class="mb-4">
+<label class="form-label fw-bold">Формула підрахунку балів</label>
+<select name="scoring_formula" class="form-select">
+<option value="sum">Сума балів</option>
+<option value="average">Середнє значення</option>
+</select>
+</div>
+{% if is_admin %}
+<div class="mb-3">
+<label class="form-label fw-bold">Організатор</label>
+<select name="organizer_id" class="form-select" required>
+<option value="">Оберіть організатора</option>
+{% for o in organizers %}
+<option value="{{ o.id }}">{{ o.full_name }} ({{ o.login }})</option>
+{% endfor %}
+</select>
+</div>
+{% endif %}
+<div class="mb-4">
+<label class="form-label fw-bold">Категорії</label>
+<textarea name="categories" class="form-control" rows="4" placeholder="Вправи з м'ячем&#10;Вправи зі стрічкою&#10;Вправи з обручем"></textarea>
+<small class="text-muted">Введіть кожну категорію з нового рядка</small>
+</div>
+<div class="d-flex gap-2">
+<button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Створити захід</button>
+<a href="/organizer" class="btn btn-outline-secondary">Скасувати</a>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}

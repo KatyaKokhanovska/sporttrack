@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<nav aria-label="breadcrumb">
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="/organizer" style="color:#1a1a2e;">Панель</a></li>
+<li class="breadcrumb-item active">Судді заходу: {{ event.name }}</li>
+</ol>
+</nav>
+
+<div class="row g-4">
+<div class="col-md-6">
+<div class="card">
+<div class="card-header"><i class="bi bi-clipboard-check me-2"></i>Призначені судді</div>
+<div class="card-body p-0">
+{% if assigned_judges %}
+<table class="table table-hover mb-0">
+<thead><tr><th>ПІБ</th><th>Роль</th><th>Дії</th></tr></thead>
+<tbody>
+{% for j in assigned_judges %}
+<tr>
+<td><strong>{{ j.full_name }}</strong></td>
+<td>{% if j.role == 'head_judge' %}Головний суддя{% else %}Суддя{% endif %}</td>
+<td>
+<form method="POST">
+<input type="hidden" name="action" value="remove">
+<input type="hidden" name="judge_id" value="{{ j.id }}">
+<button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-x-lg"></i></button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-4 text-muted">
+<p>Суддів ще не призначено</p>
+</div>
+{% endif %}
+</div>
+</div>
+</div>
+
+<div class="col-md-6">
+<div class="card mb-3">
+<div class="card-header"><i class="bi bi-person-plus me-2"></i>Додати суддю до заходу</div>
+<div class="card-body p-0">
+{% if available_judges %}
+<table class="table table-hover mb-0">
+<thead><tr><th>ПІБ</th><th>Роль</th><th>Дії</th></tr></thead>
+<tbody>
+{% for j in available_judges %}
+<tr>
+<td><strong>{{ j.full_name }}</strong></td>
+<td>{% if j.role == 'head_judge' %}Головний суддя{% else %}Суддя{% endif %}</td>
+<td>
+<form method="POST">
+<input type="hidden" name="action" value="add">
+<input type="hidden" name="judge_id" value="{{ j.id }}">
+<button type="submit" class="btn btn-sm btn-success"><i class="bi bi-plus-lg"></i></button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-4 text-muted">
+<p>Всі судді вже призначені</p>
+</div>
+{% endif %}
+</div>
+</div>
+
+<div class="card">
+<div class="card-header"><i class="bi bi-person-plus me-2"></i>Створити нового суддю</div>
+<div class="card-body">
+<a href="/organizer/create_judge" class="btn btn-primary w-100">
+<i class="bi bi-plus-lg me-1"></i>Створити суддю
+</a>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}

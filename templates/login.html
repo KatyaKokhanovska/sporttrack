@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content2 %}
+<div class="row justify-content-center mt-5">
+<div class="col-md-4">
+<div class="text-center mb-4">
+<i class="bi bi-trophy" style="font-size:3rem;color:#89CFF0;"></i>
+<h2 style="color:#1a1a2e;">SportTrack</h2>
+</div>
+<div class="card">
+<div class="card-header text-center py-3">
+<h5 class="mb-0">Вхід</h5>
+</div>
+<div class="card-body p-4">
+<form method="POST">
+<div class="mb-3">
+<label class="form-label fw-bold">Логін</label>
+<input type="text" name="login" class="form-control" required>
+</div>
+<div class="mb-4">
+<label class="form-label fw-bold">Пароль</label>
+<input type="password" name="password" class="form-control" required>
+</div>
+<button type="submit" class="btn btn-primary w-100 py-2">Увійти</button>
+</form>
+</div>
+<div class="card-footer text-center py-3">
+<small><a href="/register" style="color:#1a1a2e;">Реєстрація тренера/учасника</a></small>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}

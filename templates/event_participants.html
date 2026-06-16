@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<nav aria-label="breadcrumb">
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="/organizer" style="color:#1a1a2e;">Панель</a></li>
+<li class="breadcrumb-item active">Учасники: {{ event.name }}</li>
+</ol>
+</nav>
+
+<div class="card">
+<div class="card-header d-flex justify-content-between align-items-center">
+<span><i class="bi bi-people me-2"></i>Список учасників ({{ applications|length }})</span>
+<div class="d-flex gap-2">
+<a href="/organizer/event/{{ event.id }}/judges" class="btn btn-outline-primary btn-sm"><i class="bi bi-people me-1"></i>Судді</a>
+<a href="/organizer/event/{{ event.id }}/edit" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Редагувати захід</a>
+</div>
+</div>
+<div class="card-body p-0">
+{% if applications %}
+<table class="table table-hover mb-0">
+<thead>
+<tr>
+<th>ПІБ</th>
+<th>Місто</th>
+<th>Категорія</th>
+<th>Дата заявки</th>
+<th>Статус</th>
+<th>Причина відхилення</th>
+<th>Дії</th>
+</tr>
+</thead>
+<tbody>
+{% for a in applications %}
+<tr>
+<td><strong>{{ a.full_name }}</strong></td>
+<td>{{ a.city or '-' }}</td>
+<td>{{ a.category_name or '-' }}</td>
+<td>{{ a.created_at[:10] }}</td>
+<td>
+{% if a.status == 'pending' %}<span class="badge-pending">На розгляді</span>
+{% elif a.status == 'approved' %}<span class="badge-approved">Прийнята</span>
+{% else %}<span class="badge-rejected">Відхилена</span>{% endif %}
+</td>
+<td>{{ a.comment or '-' }}</td>
+<td>
+{% if a.status == 'pending' %}
+<a href="/organizer/application/{{ a.id }}/approve" class="btn btn-sm btn-success me-1">
+<i class="bi bi-check-lg"></i>
+</a>
+<button type="button" class="btn btn-sm btn-danger"
+data-bs-toggle="modal" data-bs-target="#rejectModal{{ a.id }}">
+<i class="bi bi-x-lg"></i>
+</button>
+<div class="modal fade" id="rejectModal{{ a.id }}" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title">Відхилення заявки</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<form method="POST" action="/organizer/application/{{ a.id }}/reject">
+<div class="modal-body">
+<p>Учасник: <strong>{{ a.full_name }}</strong></p>
+<label class="form-label fw-bold">Причина відхилення</label>
+<textarea name="comment" class="form-control" rows="3" required
+placeholder="Вкажіть причину відхилення заявки"></textarea>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Скасувати</button>
+<button type="submit" class="btn btn-danger">Відхилити</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+{% elif a.status == 'approved' %}
+<a href="/organizer/application/{{ a.id }}/approve" class="btn btn-sm btn-outline-secondary" disabled>
+<i class="bi bi-check-lg"></i>
+</a>
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-5 text-muted">
+<i class="bi bi-people" style="font-size:2.5rem;"></i>
+<p class="mt-2">Заявок ще немає</p>
+</div>
+{% endif %}
+</div>
+</div>
+{% endblock %}

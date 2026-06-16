@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-4">
+<div class="col-md-2">
+<a href="/admin/users" style="text-decoration:none;">
+<div class="stat-card">
+<div class="number">{{ stats.users }}</div>
+<div class="label">Всього користувачів</div>
+</div>
+</a>
+</div>
+<div class="col-md-2">
+<a href="/admin/users?role=organizer" style="text-decoration:none;">
+<div class="stat-card">
+<div class="number">{{ stats.organizers }}</div>
+<div class="label">Організаторів</div>
+</div>
+</a>
+</div>
+<div class="col-md-2">
+<a href="/admin/users?role=athletes" style="text-decoration:none;">
+<div class="stat-card">
+<div class="number">{{ stats.athletes }}</div>
+<div class="label">Учасників</div>
+</div>
+</a>
+</div>
+<div class="col-md-2">
+<a href="/admin/users?role=judges" style="text-decoration:none;">
+<div class="stat-card">
+<div class="number">{{ stats.judges }}</div>
+<div class="label">Суддів</div>
+</div>
+</a>
+</div>
+<div class="col-md-2">
+<div class="stat-card">
+<div class="number">{{ stats.events }}</div>
+<div class="label">Заходів</div>
+</div>
+</div>
+<div class="col-md-2">
+<div class="stat-card">
+<div class="number">{{ stats.applications }}</div>
+<div class="label">Заявок</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-header d-flex justify-content-between align-items-center">
+<span><i class="bi bi-people me-2"></i>Організатори</span>
+<a href="/admin/create_organizer" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Новий організатор</a>
+</div>
+<div class="card-body p-0">
+{% if organizers %}
+<table class="table table-hover mb-0">
+<thead><tr><th>ПІБ</th><th>Логін</th><th>Місто</th><th>Дата реєстраці</th><th>Дії</th></tr></thead>
+<tbody>
+{% for o in organizers %}
+<tr>
+<td><strong>{{ o.full_name }}</strong></td>
+<td>{{ o.login }}</td>
+<td>{{ o.city or '-' }}</td>
+<td>{{ o.created_at[:10] if o.created_at else '-' }}</td>
+<td>
+<a href="/admin/edit_organizer/{{ o.id }}" class="btn btn-sm btn-primary me-1"><i class="bi bi-pencil"></i></a>
+<a href="/admin/delete_user/{{ o.id }}" class="btn btn-sm btn-danger"
+onclick="return confirm('Видалити організатора?')">
+<i class="bi bi-trash"></i>
+</a>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-4 text-muted">
+<i class="bi bi-people" style="font-size:2rem;"></i>
+<p class="mt-2">Організаторів ще немає</p>
+</div>
+{% endif %}
+</div>
+</div>
+
+<div class="card mt-4">
+<div class="card-header d-flex justify-content-between align-items-center">
+<span><i class="bi bi-calendar-event me-2"></i>Всі заходи</span>
+<div class="d-flex gap-2">
+<a href="/organizer/event/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Новий захід</a>
+<a href="/admin/judges" class="btn btn-outline-primary btn-sm"><i class="bi bi-clipboard-check me-1"></i>Судді</a>
+</div>
+</div>
+<div class="card-body p-0">
+{% if events %}
+<table class="table table-hover mb-0">
+<thead><tr><th>Назва</th><th>Місто</th><th>Вид</th><th>Дата</th><th>Статус</th><th>Дії</th></tr></thead>
+<tbody>
+{% for e in events %}
+<tr>
+<td><strong>{{ e.name }}</strong></td>
+<td>{{ e.city }}</td>
+<td>{{ e.sport_type }}</td>
+<td>{{ e.start_date }}</td>
+<td>
+{% if e.status == 'open' %}<span class="badge-open">Відкрито</span>
+{% elif e.status == 'completed' %}<span class="badge-completed">Завершено</span>
+{% else %}<span class="badge bg-secondary">Закрито</span>{% endif %}
+</td>
+<td>
+<a href="/admin/edit_event/{{ e.id }}" class="btn btn-sm btn-primary me-1"><i class="bi bi-pencil"></i></a>
+<a href="/admin/delete_event/{{ e.id }}" class="btn btn-sm btn-danger"
+onclick="return confirm('Видалити захід?')"><i class="bi bi-trash"></i></a>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-4 text-muted">
+<i class="bi bi-calendar-x" style="font-size:2rem;"></i>
+<p class="mt-2">Заходів ще немає</p>
+</div>
+{% endif %}
+</div>
+</div>
+
+{% endblock %}
+

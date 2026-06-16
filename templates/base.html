@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SportTrack</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root{--st-dark:#1a1a2e;--st-blue:#89CFF0;--st-light:#f0f8ff;}
+body{background:#f8f9fa;font-family:'Segoe UI',sans-serif;}
+.navbar{background:var(--st-dark)!important;}
+.navbar-brand{color:var(--st-blue)!important;font-weight:700;}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--st-blue);color:#1a1a2e;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+.card{border:1.5px solid var(--st-blue);border-radius:12px;}
+.card-header{background:var(--st-dark);color:white;border-radius:10px 10px 0 0!important;}
+.btn-primary{background:var(--st-blue);border-color:var(--st-blue);color:#1a1a2e;font-weight:600;}
+.btn-primary:hover{background:#6ab8e0;border-color:#6ab8e0;color:#1a1a2e;}
+table thead{background:var(--st-dark);color:white;}
+table tbody tr:nth-child(even){background:var(--st-light);}
+table tbody tr:hover{background:#daeef8;}
+.badge-pending{background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:20px;padding:4px 12px;font-size:12px;}
+.badge-approved{background:#d1e7dd;color:#0a3622;border:1px solid #198754;border-radius:20px;padding:4px 12px;font-size:12px;}
+.badge-rejected{background:#f8d7da;color:#58151c;border:1px solid #dc3545;border-radius:20px;padding:4px 12px;font-size:12px;}
+.badge-open{background:#d1e7dd;color:#0a3622;border-radius:20px;padding:3px 10px;font-size:12px;}
+.badge-completed{background:#e2e3e5;color:#41464b;border-radius:20px;padding:3px 10px;font-size:12px;}
+.sidebar{min-height:calc(100vh - 56px);background:white;border-right:1.5px solid var(--st-blue);padding-top:1rem;}
+.sidebar .nav-link{color:#333;padding:10px 20px;border-radius:8px;margin:2px 8px;}
+.sidebar .nav-link:hover{background:var(--st-light);color:#1a1a2e;font-weight:600;}
+.sidebar .nav-link i{margin-right:8px;color:var(--st-blue);}
+.main-content{padding:2rem;}
+.stat-card{background:white;border:1.5px solid var(--st-blue);border-radius:12px;padding:1.2rem;text-align:center;}
+.stat-card .number{font-size:2rem;font-weight:700;color:var(--st-dark);}
+.stat-card .label{font-size:13px;color:#666;}
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+<div class="container-fluid px-4">
+<a class="navbar-brand" href="/"><i class="bi bi-trophy"></i> SportTrack</a>
+{% if session.user_id %}
+<div class="ms-auto d-flex align-items-center gap-3">
+<span class="avatar">{{ session.full_name[:2].upper() }}</span>
+<span class="text-white small d-none d-md-inline">{{ session.full_name }}</span>
+<a href="/logout" class="btn btn-sm" style="border-color:#89CFF0;color:#89CFF0;">Вийти</a>
+</div>
+{% endif %}
+</div>
+</nav>
+{% if session.user_id %}
+<div class="container-fluid p-0">
+<div class="row g-0">
+<div class="col-md-2 sidebar d-none d-md-block">
+<nav class="nav flex-column">
+{% if session.role == 'admin' %}
+<a class="nav-link" href="/admin"><i class="bi bi-shield-check"></i>Адмін панель</a>
+<a class="nav-link" href="/admin/create_organizer"><i class="bi bi-person-plus"></i>Новий організатор</a>
+<a class="nav-link" href="/organizer/create_judge"><i class="bi bi-person-plus"></i>Створити суддю</a>
+{% elif session.role == 'organizer' %}
+<a class="nav-link" href="/organizer"><i class="bi bi-speedometer2"></i>Панель</a>
+<a class="nav-link" href="/organizer/event/new"><i class="bi bi-plus-circle"></i>Новий захід</a>
+<a class="nav-link" href="/events"><i class="bi bi-calendar-event"></i>Всі заходи</a>
+<a class="nav-link" href="/results"><i class="bi bi-bar-chart"></i>Результати</a>
+{% elif session.role in ('judge', 'head_judge') %}
+<a class="nav-link" href="/judge"><i class="bi bi-clipboard-check"></i>Мої заходи</a>
+<a class="nav-link" href="/results"><i class="bi bi-bar-chart"></i>Результати</a>
+{% elif session.role == 'athlete' %}
+<a class="nav-link" href="/athlete"><i class="bi bi-person"></i>Мій кабінет</a>
+<a class="nav-link" href="/events"><i class="bi bi-search"></i>Знайти захід</a>
+<a class="nav-link" href="/results"><i class="bi bi-bar-chart"></i>Результати</a>
+{% else %}
+<a class="nav-link" href="/results"><i class="bi bi-bar-chart"></i>Результати</a>
+{% endif %}
+</nav>
+</div>
+<div class="col-md-10 main-content">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for cat, msg in messages %}
+<div class="alert alert-{{ cat }} alert-dismissible fade show">
+{{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+</div>
+</div>
+</div>
+{% else %}
+<div class="container">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for cat, msg in messages %}
+<div class="alert alert-{{ cat }} mt-3">{{ msg }}</div>
+{% endfor %}{% endif %}
+{% endwith %}
+{% block content2 %}{% endblock %}
+</div>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

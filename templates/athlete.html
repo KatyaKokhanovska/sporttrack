@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-4">
+<div class="col-md-4">
+<div class="stat-card">
+<div class="number">{{ applications|length }}</div>
+<div class="label">Всього заявок</div>
+</div>
+</div>
+<div class="col-md-4">
+<div class="stat-card">
+<div class="number">{{ applications|selectattr('status','eq','approved')|list|length }}</div>
+<div class="label">Прийнятих</div>
+</div>
+</div>
+<div class="col-md-4">
+<div class="stat-card">
+<div class="number">{{ my_scores|length }}</div>
+<div class="label">Виступів</div>
+</div>
+</div>
+</div>
+<div class="card mb-4">
+<div class="card-header d-flex justify-content-between align-items-center">
+<span><i class="bi bi-card-list me-2"></i>Мої заявки</span>
+<a href="/events" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i>Знайти захід</a>
+</div>
+<div class="card-body p-0">
+{% if applications %}
+<table class="table table-hover mb-0">
+<thead><tr><th>Захід</th><th>Місто</th><th>Дата</th><th>Вид</th><th>Статус</th></tr></thead>
+<tbody>
+{% for a in applications %}
+<tr>
+<td><strong>{{ a.event_name }}</strong></td>
+<td>{{ a.city }}</td>
+<td>{{ a.start_date }}</td>
+<td>{{ a.sport_type }}</td>
+<td>
+{% if a.status == 'pending' %}<span class="badge-pending">На розгляді</span>
+{% elif a.status == 'approved' %}<span class="badge-approved">Прийнята</span>
+{% else %}<span class="badge-rejected">Відхилена</span>{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-4 text-muted">
+<i class="bi bi-inbox" style="font-size:2rem;"></i>
+<p class="mt-2">Заявок ще немає <a href="/events" style="color:#1a1a2e;">Знайти захід</a></p>
+</div>
+{% endif %}
+</div>
+</div>
+<div class="card">
+<div class="card-header"><i class="bi bi-bar-chart me-2"></i>Мої результати</div>
+<div class="card-body p-0">
+{% if my_scores %}
+<table class="table table-hover mb-0">
+<thead><tr><th>Захід</th><th>Техніка</th><th>Артистичність</th><th>Образ</th><th>Загальний бал</th></tr></thead>
+<tbody>
+{% for s in my_scores %}
+<tr>
+<td><strong>{{ s.event_name }}</strong></td>
+<td>{{ s.technique }}</td>
+<td>{{ s.artistry }}</td>
+<td>{{ s.image }}</td>
+<td><strong style="color:#1a1a2e;">{{ s.total }}</strong></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="text-center py-4 text-muted">
+<i class="bi bi-bar-chart" style="font-size:2rem;"></i>
+<p class="mt-2">Результатів ще немає</p>
+</div>
+{% endif %}
+</div>
+</div>
+{% endblock %}
